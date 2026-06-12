@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nebula • Super Dashboard</title>
+<meta name="description" content="All-in-One Super Dashboard — 24 premium tools, AI hub & voice mode."/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05060d; --bg-1:#0a0b18; --bg-2:#10122a;
+    --ink:#e7ecff; --ink-dim:#9aa3c7;
+    --glass: rgba(255,255,255,0.05);
+    --glass-strong: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.10);
+    --cyan:#22d3ee; --purple:#a855f7; --pink:#f472b6; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+    --grad: linear-gradient(135deg, #22d3ee 0%, #a855f7 50%, #f472b6 100%);
+  }
+  html.light{
+    --bg-0:#f4f6ff; --bg-1:#eef1ff; --bg-2:#e6eaff;
+    --ink:#0b1230; --ink-dim:#4a527a;
+    --glass: rgba(255,255,255,0.55);
+    --glass-strong: rgba(255,255,255,0.7);
+    --border: rgba(10,20,60,0.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--bg-0);overflow:hidden;height:100%;}
+  body{
+    background:
+      radial-gradient(1200px 700px at 10% -10%, rgba(168,85,247,.25), transparent 60%),
+      radial-gradient(900px 600px at 110% 10%, rgba(34,211,238,.22), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(244,114,182,.18), transparent 60%),
+      var(--bg-0);
+    background-attachment: fixed;
+  }
+  .mono{font-family:'JetBrains Mono',monospace}
+  .glass{background:var(--glass);backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--border);border-radius:18px}
+  .glass-strong{background:var(--glass-strong);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--border);border-radius:18px}
+  .neon{box-shadow:0 0 0 1px rgba(34,211,238,.35),0 10px 40px -10px rgba(168,85,247,.35)}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .grad-bg{background:var(--grad)}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem .9rem;border-radius:12px;font-weight:600;font-size:.85rem;border:1px solid var(--border);background:var(--glass);transition:transform .15s ease, box-shadow .2s ease, background .2s;cursor:pointer;color:var(--ink)}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 30px -8px rgba(34,211,238,.35);background:var(--glass-strong)}
+  .btn-primary{background:var(--grad);border:none;color:#fff}
+  .btn-primary:hover{box-shadow:0 10px 40px -10px rgba(168,85,247,.6)}
+  .chip{padding:.2rem .55rem;border-radius:999px;font-size:.7rem;border:1px solid var(--border);background:var(--glass)}
+  .input,.textarea,.select{width:100%;padding:.6rem .8rem;border-radius:12px;background:var(--glass);border:1px solid var(--border);color:var(--ink);outline:none;font-family:inherit;font-size:.9rem}
+  .input:focus,.textarea:focus,.select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+  .nav-item{display:flex;align-items:center;gap:.75rem;padding:.7rem .8rem;border-radius:14px;cursor:pointer;color:var(--ink-dim);transition:all .2s;font-size:.85rem;font-weight:500;position:relative}
+  .nav-item:hover{color:var(--ink);background:var(--glass)}
+  .nav-item.active{color:#fff;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(168,85,247,.18));border:1px solid rgba(34,211,238,.35);box-shadow:0 8px 30px -10px rgba(34,211,238,.45)}
+  .nav-item.active::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--grad)}
+  .scroll::-webkit-scrollbar{width:8px;height:8px}
+  .scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--purple));border-radius:8px}
+  .scroll::-webkit-scrollbar-track{background:transparent}
+  .card{padding:1.1rem;border-radius:18px}
+  .grid-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem}
+  .glow-ring{position:relative}
+  .glow-ring::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(34,211,238,.7),rgba(168,85,247,.7));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.5}
+  .pulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+  .spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .fade-in{animation:fadeIn .35s ease-out}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .flip-card{perspective:1000px}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+  .flip-face{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border-radius:16px}
+  .flip-back{transform:rotateY(180deg)}
+  .pixel{width:22px;height:22px;border:1px solid rgba(255,255,255,.06);cursor:pointer}
+  .ball{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1e293b,#000);box-shadow:0 0 60px rgba(34,211,238,.45), inset 0 0 30px rgba(168,85,247,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .3s}
+  .ball:active{transform:scale(.97)}
+  .ball .win{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#22d3ee33,#a855f733);display:flex;align-items:center;justify-content:center;text-align:center;padding:.5rem;font-size:.8rem;color:#fff;border:1px solid rgba(34,211,238,.5)}
+  .wave-bar{width:3px;background:linear-gradient(180deg,var(--cyan),var(--purple));border-radius:3px;transition:height .1s}
+  .switch{position:relative;width:42px;height:24px;background:var(--glass);border:1px solid var(--border);border-radius:999px;cursor:pointer}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--grad);transition:.2s}
+  .switch.on::after{left:22px}
+  .memcard{aspect-ratio:1;cursor:pointer;perspective:800px}
+  .memcard-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .memcard.flipped .memcard-inner, .memcard.matched .memcard-inner{transform:rotateY(180deg)}
+  .memface{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font-size:1.8rem}
+  .memfront{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(168,85,247,.2));border:1px solid var(--border)}
+  .memback{background:var(--glass-strong);transform:rotateY(180deg);border:1px solid var(--border)}
+  .sticky-note{background:linear-gradient(135deg,#fde68a,#fcd34d);color:#1f2937;border-radius:14px;padding:.6rem;font-size:.85rem}
+  details>summary{cursor:pointer;list-style:none}
+  details>summary::-webkit-details-marker{display:none}
+  .wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #22d3ee;z-index:5}
+  .floating{animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .listening{box-shadow:0 0 0 0 rgba(244,114,182,.6);animation:listening 1.4s infinite}
+  @keyframes listening{0%{box-shadow:0 0 0 0 rgba(244,114,182,.6)}70%{box-shadow:0 0 0 22px rgba(244,114,182,0)}100%{box-shadow:0 0 0 0 rgba(244,114,182,0)}}
+  @media (max-width: 900px){
+    .sidebar{transform:translateX(-100%);position:fixed;z-index:50;transition:transform .3s}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0 !important}
+  }
+</style>
+</head>
+<body>
+<div class="flex h-screen w-screen overflow-hidden">
+  <!-- SIDEBAR -->
+  <aside class="sidebar glass-strong m-3 p-3 flex flex-col w-64 shrink-0" style="border-radius:22px">
+    <div class="flex items-center gap-2 px-2 py-3">
+      <div class="w-9 h-9 rounded-xl grad-bg flex items-center justify-center text-white font-bold">N</div>
+      <div>
+        <div class="font-bold text-lg leading-tight">Nebula</div>
+        <div class="text-xs" style="color:var(--ink-dim)">Super Dashboard</div>
+      </div>
+    </div>
+    <nav id="nav" class="flex-1 overflow-y-auto scroll mt-2 space-y-1 pr-1"></nav>
+    <div class="mt-3 space-y-2">
+      <details class="glass p-3">
+        <summary class="flex items-center justify-between text-sm font-semibold">
+          <span>📝 Quick Notes</span><span class="chip">auto-save</span>
+        </summary>
+        <textarea id="quickNotes" class="textarea mt-2" rows="4" placeholder="Jot down anything..."></textarea>
+      </details>
+      <div class="flex items-center justify-between glass p-2">
+        <span class="text-xs" style="color:var(--ink-dim)">Theme</span>
+        <div id="themeSwitch" class="switch on" title="Toggle theme"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main flex-1 flex flex-col min-w-0 p-3">
+    <!-- TOP NAVBAR -->
+    <header class="glass-strong px-4 py-3 flex items-center gap-3" style="border-radius:18px">
+      <button id="menuBtn" class="btn lg:hidden">☰</button>
+      <div>
+        <div class="text-sm" style="color:var(--ink-dim)" id="greeting">Good day</div>
+        <div class="font-semibold" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="ml-auto flex items-center gap-3">
+        <div id="clock" class="mono text-lg grad-text font-bold"></div>
+        <button id="voiceBtn" class="btn glow-ring" title="Voice Control">🎙️ <span class="hidden md:inline">Voice</span></button>
+        <button id="configBtn" class="btn" title="Widget Config">⚙️</button>
+      </div>
+    </header>
+
+    <!-- VOICE FEEDBACK -->
+    <div id="voiceFeedback" class="hidden glass mt-2 px-4 py-2 text-sm fade-in">
+      <span class="chip" style="border-color:rgba(244,114,182,.5);color:var(--pink)">● listening</span>
+      <span id="voiceText" class="ml-2 mono"></span>
+    </div>
+
+    <!-- CONTENT -->
+    <section id="content" class="flex-1 overflow-y-auto scroll mt-3 pr-1"></section>
+  </main>
+</div>
+
+<!-- WIDGET CONFIG MODAL -->
+<div id="configModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(0,0,0,.6);backdrop-filter:blur(6px)">
+  <div class="glass-strong p-6 max-w-lg w-full fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-lg grad-text">Widget Configuration</h3>
+      <button class="btn" onclick="document.getElementById('configModal').classList.add('hidden')">✕</button>
+    </div>
+    <p class="text-sm mb-3" style="color:var(--ink-dim)">Hide or show modules in the sidebar.</p>
+    <div id="configList" class="space-y-2 max-h-96 overflow-y-auto scroll"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   NEBULA SUPER DASHBOARD — single-file SPA
+   ============================================================ */
+const LS = {
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
+
+/* ---------- ROUTES / MODULES ---------- */
+const MODULES = [
+  {id:'home', name:'Dashboard', icon:'🏠', group:'Home'},
+  {id:'ai',   name:'AI Hub',     icon:'✨', group:'Home'},
+  {id:'voice',name:'Voice Studio',icon:'🎙️', group:'Home'},
+
+  {id:'todo', name:'Smart To-Do',  icon:'✅', group:'Core'},
+  {id:'pomo', name:'Pomodoro',     icon:'⏱️', group:'Core'},
+  {id:'weather',name:'Weather',    icon:'⛅', group:'Core'},
+  {id:'calc', name:'Calculator',   icon:'🧮', group:'Core'},
+
+  {id:'palette',name:'Palette Picker', icon:'🎨', group:'Design'},
+  {id:'glass',  name:'Glass CSS Gen',  icon:'🪟', group:'Design'},
+  {id:'pixel',  name:'Pixel Art',      icon:'🟦', group:'Design'},
+  {id:'gradient',name:'Gradient Maker',icon:'🌈', group:'Design'},
+
+  {id:'water', name:'Water Tracker', icon:'💧', group:'Growth'},
+  {id:'habit', name:'Habit Tracker', icon:'📈', group:'Growth'},
+  {id:'flash', name:'Flashcards',    icon:'🃏', group:'Growth'},
+  {id:'wordc', name:'Word Counter',  icon:'📝', group:'Growth'},
+
+  {id:'pass',  name:'Password Gen',  icon:'🔐', group:'Utilities'},
+  {id:'qr',    name:'QR Generator',  icon:'📱', group:'Utilities'},
+  {id:'curr',  name:'Currency',      icon:'💱', group:'Utilities'},
+  {id:'world', name:'World Clocks',  icon:'🌍', group:'Utilities'},
+
+  {id:'rps',   name:'Rock·Paper·Sc.',icon:'✊', group:'Fun'},
+  {id:'mem',   name:'Memory Match',  icon:'🧠', group:'Fun'},
+  {id:'guess', name:'Guess Number',  icon:'🎯', group:'Fun'},
+  {id:'stop',  name:'Stopwatch',     icon:'⏲️', group:'Fun'},
+
+  {id:'md',    name:'Markdown',      icon:'⌨️', group:'Dev'},
+  {id:'typing',name:'Typing Trainer',icon:'⌨️', group:'Dev'},
+  {id:'wheel', name:'Decision Wheel',icon:'🎡', group:'Dev'},
+  {id:'ball',  name:'Magic Ball',    icon:'🎱', group:'Dev'}
+];
+
+const VOICE_ROUTES = {
+  'open todo':'todo','open weather':'weather','open ai':'ai','open voice':'voice',
+  'open pomodoro':'pomo','open calculator':'calc','open palette':'palette',
+  'open pixel':'pixel','open water':'water','open habit':'habit','open flashcards':'flash',
+  'open password':'pass','open qr':'qr','open currency':'curr','open clocks':'world',
+  'open memory':'mem','open guess':'guess','open stopwatch':'stop','open markdown':'md',
+  'open typing':'typing','open wheel':'wheel','open ball':'ball','open dashboard':'home',
+  'home':'home','dashboard':'home'
+};
+
+/* ---------- STATE ---------- */
+const State = {
+  hidden: LS.get('hiddenModules', []),
+  current: LS.get('currentTab','home')
+};
+
+/* ---------- NAV RENDER ---------- */
+function renderNav(){
+  const nav = document.getElementById('nav');
+  const visible = MODULES.filter(m=>!State.hidden.includes(m.id));
+  const grouped = visible.reduce((a,m)=>((a[m.group]=a[m.group]||[]).push(m),a),{});
+  nav.innerHTML = Object.entries(grouped).map(([g,items])=>`
+    <div class="text-[10px] uppercase tracking-widest mt-3 mb-1 px-2" style="color:var(--ink-dim)">${g}</div>
+    ${items.map(m=>`
+      <div class="nav-item ${State.current===m.id?'active':''}" data-id="${m.id}">
+        <span class="text-lg">${m.icon}</span>
+        <span>${m.name}</span>
+      </div>`).join('')}
+  `).join('');
+  nav.querySelectorAll('.nav-item').forEach(el=>{
+    el.onclick=()=>route(el.dataset.id);
+  });
+}
+
+function route(id){
+  State.current=id; LS.set('currentTab',id);
+  document.querySelector('.sidebar')?.classList.remove('open');
+  renderNav();
+  const mod = MODULES.find(m=>m.id===id) || MODULES[0];
+  document.getElementById('pageTitle').textContent = mod.name;
+  const c = document.getElementById('content');
+  c.innerHTML = `<div class="fade-in">${(VIEWS[id]||VIEWS.home)()}</div>`;
+  if(MOUNT[id]) MOUNT[id]();
+}
+
+/* ---------- CLOCK + GREETING ---------- */
+function tickClock(){
+  const d=new Date();
+  const t=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('clock').textContent=t;
+  const h=d.getHours();
+  const g = h<5?'Good Night':h<12?'Good Morning':h<17?'Good Afternoon':h<21?'Good Evening':'Good Night';
+  document.getElementById('greeting').textContent = `${g} ✨ ${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}`;
+}
+setInterval(tickClock,1000); tickClock();
+
+/* ---------- THEME ---------- */
+const themeSwitch=document.getElementById('themeSwitch');
+function applyTheme(t){
+  document.documentElement.classList.toggle('light',t==='light');
+  themeSwitch.classList.toggle('on',t==='dark');
+  LS.set('theme',t);
+}
+applyTheme(LS.get('theme','dark'));
+themeSwitch.onclick=()=>applyTheme(document.documentElement.classList.contains('light')?'dark':'light');
+
+/* ---------- QUICK NOTES ---------- */
+const qn=document.getElementById('quickNotes');
+qn.value=LS.get('quickNotes','');
+qn.oninput=()=>LS.set('quickNotes',qn.value);
+
+/* ---------- WIDGET CONFIG ---------- */
+document.getElementById('configBtn').onclick=()=>{
+  const list=document.getElementById('configList');
+  list.innerHTML=MODULES.map(m=>`
+    <label class="flex items-center justify-between glass p-2 cursor-pointer">
+      <span class="flex items-center gap-2"><span>${m.icon}</span><span>${m.name}</span></span>
+      <input type="checkbox" data-id="${m.id}" ${State.hidden.includes(m.id)?'':'checked'}/>
+    </label>`).join('');
+  list.querySelectorAll('input').forEach(i=>i.onchange=()=>{
+    const id=i.dataset.id;
+    State.hidden = i.checked ? State.hidden.filter(x=>x!==id) : [...State.hidden,id];
+    LS.set('hiddenModules',State.hidden); renderNav();
+  });
+  document.getElementById('configModal').classList.remove('hidden');
+};
+document.getElementById('menuBtn').onclick=()=>document.querySelector('.sidebar').classList.toggle('open');
+
+/* ============================================================
+   VIEWS  (return HTML strings)
+   ============================================================ */
+const VIEWS={};
+const MOUNT={};
+
+/* ---------- HOME ---------- */
+VIEWS.home=()=>`
+  <div class="grid gap-4 lg:grid-cols-3">
+    <div class="card glass lg:col-span-2 glow-ring">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-xs uppercase tracking-widest" style="color:var(--ink-dim)">Welcome to</div>
+          <h1 class="text-4xl font-bold grad-text mt-1">Nebula Super Dashboard</h1>
+          <p class="mt-2 text-sm" style="color:var(--ink-dim);max-width:46ch">24 production-ready tools, an AI hub, and a voice studio — all in one place. Set me as your homepage and never open a new tab in vain.</p>
+        </div>
+        <div class="text-5xl floating">🚀</div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button class="btn-primary btn" onclick="route('ai')">✨ Open AI Hub</button>
+        <button class="btn" onclick="route('voice')">🎙️ Voice Studio</button>
+        <button class="btn" onclick="route('todo')">✅ Plan today</button>
+      </div>
+    </div>
+    <div class="card glass">
+      <div class="text-xs uppercase tracking-widest" style="color:var(--ink-dim)">Today</div>
+      <div class="mono text-3xl grad-text mt-1" id="homeBigClock"></div>
+      <div id="homeStats" class="mt-3 space-y-2 text-sm"></div>
+    </div>
+    <div class="card glass lg:col-span-3">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold">All Tools</h3>
+        <span class="chip">${MODULES.length} modules</span>
+      </div>
+      <div class="grid-tools">
+        ${MODULES.filter(m=>!['home'].includes(m.id)).map(m=>`
+          <div class="card glass-strong cursor-pointer hover:scale-[1.02] transition" onclick="route('${m.id}')">
+            <div class="text-3xl">${m.icon}</div>
+            <div class="font-semibold mt-2">${m.name}</div>
+            <div class="text-xs mt-1" style="color:var(--ink-dim)">${m.group}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+MOUNT.home=()=>{
+  const upd=()=>{document.getElementById('homeBigClock').textContent=new Date().toLocaleTimeString();};
+  upd(); const i=setInterval(()=>{const el=document.getElementById('homeBigClock'); if(!el){clearInterval(i);return} upd();},1000);
+  const tasks=LS.get('todos',[]).length;
+  const water=LS.get('water',{ml:0,goal:2500});
+  document.getElementById('homeStats').innerHTML=`
+    <div class="flex justify-between"><span style="color:var(--ink-dim)">Tasks saved</span><b>${tasks}</b></div>
+    <div class="flex justify-between"><span style="color:var(--ink-dim)">Water today</span><b>${water.ml} ml</b></div>
+    <div class="flex justify-between"><span style="color:var(--ink-dim)">Theme</span><b>${LS.get('theme','dark')}</b></div>`;
+};
+
+/* ---------- AI HUB ---------- */
+const AI_PROMPTS = [
+  {cat:'Coding', title:'Refactor to clean code', text:'Refactor the following code for readability, performance, and idiomatic style. Explain each change briefly.\n\n<paste code here>'},
+  {cat:'Coding', title:'Generate unit tests', text:'Write comprehensive unit tests (happy path + edge cases) for the following function. Use the standard test framework of the language.\n\n<paste code here>'},
+  {cat:'Coding', title:'Debug like a senior', text:'You are a senior engineer. Walk through this stacktrace, list 3 likely root causes ranked by probability, then propose a fix.\n\n<stack + code>'},
+  {cat:'Writing', title:'Punchy headline pack', text:'Generate 10 punchy, click-worthy headlines about <topic>. Vary tone: bold, curious, contrarian, listicle, how-to.'},
+  {cat:'Writing', title:'Rewrite for clarity', text:'Rewrite the following paragraph in clear, concise, friendly English. Keep meaning. Cut filler.\n\n<paste>'},
+  {cat:'Writing', title:'Story opener', text:'Open a short story about <theme> with a sensory hook in the first sentence. Show, don\'t tell.'},
+  {cat:'Marketing', title:'Landing page hero', text:'Write a hero section (H1 + subhead + 2 CTAs) for <product>. Audience: <who>. Outcome promise + 1 proof point.'},
+  {cat:'Marketing', title:'Cold email v1', text:'Cold email to <persona> about <product>. 90 words, friendly, 1 specific compliment, 1 metric, 1 CTA.'},
+  {cat:'Marketing', title:'Tweet thread', text:'Write a 7-tweet thread on <topic>. Hook in tweet 1. End with CTA. Use short lines.'}
+];
+VIEWS.ai=()=>`
+  <div class="grid gap-4 xl:grid-cols-3">
+    <div class="card glass xl:col-span-2 glow-ring">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="font-bold text-xl grad-text">✨ Prompt Hub & Library</h2>
+        <div class="flex gap-2">
+          <input id="promptSearch" class="input" style="width:240px" placeholder="Search prompts..."/>
+          <select id="promptCat" class="select" style="width:160px">
+            <option value="">All categories</option><option>Coding</option><option>Writing</option><option>Marketing</option>
+          </select>
+        </div>
+      </div>
+      <div id="promptList" class="grid sm:grid-cols-2 gap-3 mt-4"></div>
+    </div>
+    <div class="card glass">
+      <h3 class="font-bold">🎓 Lesson Planner</h3>
+      <p class="text-xs mt-1" style="color:var(--ink-dim)">Type a topic — get a complete lesson script.</p>
+      <input id="lpTopic" class="input mt-3" placeholder="e.g. Newton's second law"/>
+      <div class="flex gap-2 mt-2">
+        <select id="lpLevel" class="select"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+        <select id="lpDur" class="select"><option>15 min</option><option>30 min</option><option>45 min</option><option>60 min</option></select>
+      </div>
+      <button id="lpBtn" class="btn-primary btn mt-3 w-full justify-center">Generate Plan</button>
+      <div id="lpOut" class="mt-3"></div>
+    </div>
+    <div class="card glass xl:col-span-3">
+      <h3 class="font-bold">⚙️ Smart System Prompt Editor</h3>
+      <p class="text-xs mt-1" style="color:var(--ink-dim)">Tune your assistant's behavior. Saved to your browser.</p>
+      <div class="grid lg:grid-cols-3 gap-3 mt-3">
+        <div>
+          <label class="text-xs">Persona</label>
+          <select id="spPersona" class="select"><option>Expert Engineer</option><option>Friendly Tutor</option><option>Marketing Strategist</option><option>Concise Editor</option><option>Custom</option></select>
+        </div>
+        <div>
+          <label class="text-xs">Tone</label>
+          <select id="spTone" class="select"><option>Professional</option><option>Friendly</option><option>Playful</option><option>Direct</option></select>
+        </div>
+        <div>
+          <label class="text-xs">Response style</label>
+          <select id="spStyle" class="select"><option>Bulleted</option><option>Step-by-step</option><option>Concise paragraph</option><option>Structured (H2/H3)</option></select>
+        </div>
+      </div>
+      <label class="text-xs mt-3 block">Custom instructions</label>
+      <textarea id="spInstr" class="textarea" rows="4" placeholder="Always answer in markdown. Be concise. Avoid filler."></textarea>
+      <div class="flex gap-2 mt-3">
+        <button id="spSave" class="btn-primary btn">Save</button>
+        <button id="spCompile" class="btn">Preview compiled prompt</button>
+        <button id="spCopy" class="btn">📋 Copy</button>
+      </div>
+      <pre id="spOut" class="mono mt-3 p-3 glass text-xs whitespace-pre-wrap" style="border-radius:12px"></pre>
+    </div>
+  </div>`;
+MOUNT.ai=()=>{
+  const list=document.getElementById('promptList');
+  const draw=()=>{
+    const q=document.getElementById('promptSearch').value.toLowerCase();
+    const c=document.getElementById('promptCat').value;
+    list.innerHTML=AI_PROMPTS.filter(p=>(!c||p.cat===c)&&(p.title.toLowerCase().includes(q)||p.text.toLowerCase().includes(q)))
+      .map((p,i)=>`<div class="glass-strong card">
+        <div class="flex justify-between"><span class="chip">${p.cat}</span><button class="btn" data-copy="${i}">📋 Copy</button></div>
+        <div class="font-semibold mt-2">${p.title}</div>
+        <pre class="text-xs mono mt-2 whitespace-pre-wrap" style="color:var(--ink-dim);max-height:120px;overflow:auto">${p.text.replace(/</g,'&lt;')}</pre>
+      </div>`).join('') || `<div class="text-sm" style="color:var(--ink-dim)">No prompts found.</div>`;
+    list.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+      const idx=+b.dataset.copy; const visible=AI_PROMPTS.filter(p=>(!c||p.cat===c)&&(p.title.toLowerCase().includes(q)||p.text.toLowerCase().includes(q)));
+      navigator.clipboard.writeText(visible[idx].text); b.textContent='✅ Copied'; setTimeout(()=>b.textContent='📋 Copy',1200);
+    });
+  };
+  document.getElementById('promptSearch').oninput=draw;
+  document.getElementById('promptCat').onchange=draw; draw();
+
+  document.getElementById('lpBtn').onclick=()=>{
+    const t=document.getElementById('lpTopic').value.trim()||'(your topic)';
+    const lvl=document.getElementById('lpLevel').value, dur=document.getElementById('lpDur').value;
+    const plan = `# Lesson: ${t}
+**Level:** ${lvl} · **Duration:** ${dur}
+
+## 1. Hook (3 min)
+Open with a surprising question or demo about "${t}". Capture attention by linking to daily life.
+
+## 2. Core Concept (8 min)
+- Define ${t} in plain language
+- Show 2 worked examples
+- Highlight 1 common misconception
+
+## 3. Guided Practice (10 min)
+Students work through 3 problems with you. Circulate, give feedback.
+
+## 4. Independent Challenge (10 min)
+One open-ended problem applying ${t} to a new context.
+
+## 5. Wrap-up (4 min)
+Recap key insight. Preview next lesson. Assign 1 short reflection.
+
+### Assessment
+- Exit ticket: explain ${t} in 2 sentences
+- Solve 1 transfer problem`;
+    document.getElementById('lpOut').innerHTML=`
+      <div class="glass-strong p-3 mt-1">
+        <div class="flex justify-end"><button id="lpCopy" class="btn">📋 Copy</button></div>
+        <pre class="mono text-xs whitespace-pre-wrap mt-2">${plan}</pre>
+      </div>`;
+    document.getElementById('lpCopy').onclick=()=>{navigator.clipboard.writeText(plan);};
+  };
+
+  const sp=LS.get('systemPrompt',{persona:'Expert Engineer',tone:'Professional',style:'Bulleted',instr:'Be concise and helpful.'});
+  spPersona.value=sp.persona; spTone.value=sp.tone; spStyle.value=sp.style; spInstr.value=sp.instr;
+  const compile=()=>`You are a ${spPersona.value} with a ${spTone.value.toLowerCase()} tone.
+Response style: ${spStyle.value}.
+
+Instructions:
+${spInstr.value}`;
+  document.getElementById('spSave').onclick=()=>{
+    LS.set('systemPrompt',{persona:spPersona.value,tone:spTone.value,style:spStyle.value,instr:spInstr.value});
+    document.getElementById('spOut').textContent='✅ Saved.';
+  };
+  document.getElementById('spCompile').onclick=()=>document.getElementById('spOut').textContent=compile();
+  document.getElementById('spCopy').onclick=()=>navigator.clipboard.writeText(compile());
+};
+
+/* ---------- VOICE STUDIO ---------- */
+VIEWS.voice=()=>`
+  <div class="grid gap-4 lg:grid-cols-2">
+    <div class="card glass glow-ring">
+      <h2 class="font-bold text-xl grad-text">🎙️ Voice Command Control</h2>
+      <p class="text-xs mt-1" style="color:var(--ink-dim)">Click the mic, then say commands like "open todo", "open weather", "clear notes", "dark mode", "light mode".</p>
+      <div class="flex items-center gap-4 mt-4">
+        <button id="micBig" class="btn-primary btn" style="font-size:1.2rem;padding:1rem 1.4rem;border-radius:999px">🎙️ Start</button>
+        <div id="micStatus" class="text-sm" style="color:var(--ink-dim)">Idle</div>
+      </div>
+      <div class="mt-4">
+        <div class="text-xs uppercase tracking-widest" style="color:var(--ink-dim)">Transcript</div>
+        <div id="micTranscript" class="mono mt-1 glass p-3 min-h-[80px]" style="border-radius:12px"></div>
+      </div>
+      <div class="mt-3">
+        <div class="text-xs uppercase tracking-widest" style="color:var(--ink-dim)">Command log</div>
+        <div id="micLog" class="mt-1 space-y-1 max-h-40 overflow-y-auto scroll"></div>
+      </div>
+    </div>
+
+    <div class="card glass glow-ring">
+      <h2 class="font-bold text-xl grad-text">🔊 Text-to-Speech Player</h2>
+      <textarea id="ttsText" class="textarea mt-3" rows="5" placeholder="Type or paste text to read aloud..."></textarea>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div><label class="text-xs">Voice</label><select id="ttsVoice" class="select"></select></div>
+        <div><label class="text-xs">Rate <span id="ttsRateV" class="mono">1.0</span></label><input id="ttsRate" type="range" min=".5" max="2" step=".1" value="1" class="w-full"/></div>
+        <div><label class="text-xs">Pitch <span id="ttsPitchV" class="mono">1.0</span></label><input id="ttsPitch" type="range" min="0" max="2" step=".1" value="1" class="w-full"/></div>
+        <div><label class="text-xs">Volume <span id="ttsVolV" class="mono">1.0</span></label><input id="ttsVol" type="range" min="0" max="1" step=".1" value="1" class="w-full"/></div>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button id="ttsPlay" class="btn-primary btn">▶ Speak</button>
+        <button id="ttsPause" class="btn">⏸ Pause</button>
+        <button id="ttsStop" class="btn">⏹ Stop</button>
+      </div>
+      <div id="ttsWave" class="flex items-end gap-1 mt-4 h-16"></div>
+    </div>
+  </div>`;
+MOUNT.voice=()=>{
+  /* TTS */
+  const vSel=document.getElementById('ttsVoice');
+  const loadVoices=()=>{
+    const voices=speechSynthesis.getVoices();
+    vSel.innerHTML=voices.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join('') || '<option>Default</option>';
+  };
+  loadVoices(); speechSynthesis.onvoiceschanged=loadVoices;
+  const wave=document.getElementById('ttsWave');
+  wave.innerHTML=Array.from({length:48}).map(()=>'<div class="wave-bar" style="height:4px"></div>').join('');
+  const bars=[...wave.children];
+  let waveTimer=null;
+  const startWave=()=>{stopWave(); waveTimer=setInterval(()=>bars.forEach(b=>b.style.height=(Math.random()*60+4)+'px'),90)};
+  const stopWave=()=>{clearInterval(waveTimer); bars.forEach(b=>b.style.height='4px')};
+  ['Rate','Pitch','Vol'].forEach(k=>{
+    const el=document.getElementById('tts'+k); const out=document.getElementById('tts'+k+'V');
+    el.oninput=()=>out.textContent=(+el.value).toFixed(1);
+  });
+  document.getElementById('ttsPlay').onclick=()=>{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(document.getElementById('ttsText').value||'Welcome to Nebula');
+    const voices=speechSynthesis.getVoices(); if(voices[vSel.value]) u.voice=voices[vSel.value];
+    u.rate=+document.getElementById('ttsRate').value;
+    u.pitch=+document.getElementById('ttsPitch').value;
+    u.volume=+document.getElementById('ttsVol').value;
+    u.onstart=startWave; u.onend=stopWave; u.onerror=stopWave;
+    speechSynthesis.speak(u);
+  };
+  document.getElementById('ttsPause').onclick=()=>{speechSynthesis.pause(); stopWave()};
+  document.getElementById('ttsStop').onclick=()=>{speechSynthesis.cancel(); stopWave()};
+
+  /* Speech recognition (local panel) */
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const micBig=document.getElementById('micBig');
+  const log=document.getElementById('micLog');
+  const renderLog=()=>{const items=LS.get('voiceLog',[]); log.innerHTML=items.slice(-10).reverse().map(x=>`<div class="text-xs glass p-2"><span class="mono">${x.t}</span> — ${x.text}</div>`).join('')||'<div class="text-xs" style="color:var(--ink-dim)">No commands yet.</div>'};
+  renderLog();
+  if(!SR){micBig.disabled=true; document.getElementById('micStatus').textContent='SpeechRecognition not supported here.'; return}
+  let rec=null,on=false;
+  micBig.onclick=()=>{
+    if(on){rec.stop(); return}
+    rec=new SR(); rec.lang='en-US'; rec.continuous=true; rec.interimResults=true;
+    rec.onstart=()=>{on=true; micBig.classList.add('listening'); document.getElementById('micStatus').textContent='Listening...'};
+    rec.onend=()=>{on=false; micBig.classList.remove('listening'); document.getElementById('micStatus').textContent='Idle'};
+    rec.onresult=(e)=>{
+      let t=''; for(const r of e.results) t+=r[0].transcript;
+      document.getElementById('micTranscript').textContent=t;
+      if(e.results[e.results.length-1].isFinal){
+        const items=LS.get('voiceLog',[]);
+        items.push({t:new Date().toLocaleTimeString(),text:t.trim()});
+        LS.set('voiceLog',items); renderLog();
+        handleVoice(t.trim().toLowerCase());
+      }
+    };
+    rec.start();
+  };
+};
+
+/* ---------- GLOBAL VOICE BUTTON (top navbar) ---------- */
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=document.getElementById('voiceBtn');
+  const fb=document.getElementById('voiceFeedback'), tx=document.getElementById('voiceText');
+  let rec=null,on=false;
+  if(!SR){btn.onclick=()=>alert('Speech recognition is not supported in this browser.'); return}
+  btn.onclick=()=>{
+    if(on){rec.stop();return}
+    rec=new SR(); rec.lang='en-US'; rec.interimResults=true;
+    rec.onstart=()=>{on=true; btn.classList.add('listening'); fb.classList.remove('hidden')};
+    rec.onend=()=>{on=false; btn.classList.remove('listening'); setTimeout(()=>fb.classList.add('hidden'),1500)};
+    rec.onresult=(e)=>{
+      let t=''; for(const r of e.results) t+=r[0].transcript;
+      tx.textContent=t;
+      if(e.results[e.results.length-1].isFinal) handleVoice(t.trim().toLowerCase());
+    };
+    rec.start();
+  };
+})();
+function handleVoice(cmd){
+  for(const key in VOICE_ROUTES){ if(cmd.includes(key)){ route(VOICE_ROUTES[key]); return } }
+  if(cmd.includes('dark mode')) return applyTheme('dark');
+  if(cmd.includes('light mode')) return applyTheme('light');
+  if(cmd.includes('clear notes')){ LS.set('quickNotes',''); document.getElementById('quickNotes').value=''; return }
+}
+
+/* ============================================================
+   TOOLS
+   ============================================================ */
+
+/* TODO */
+VIEWS.todo=()=>`
+<div class="grid gap-4 lg:grid-cols-3">
+  <div class="card glass lg:col-span-2">
+    <div class="flex gap-2 flex-wrap">
+      <input id="tdText" class="input" placeholder="What needs doing?" style="flex:1;min-width:200px"/>
+      <select id="tdPri" class="select" style="width:130px"><option>Low</option><option selected>Medium</option><option>High</option></select>
+      <input id="tdTags" class="input" placeholder="tags, comma" style="width:160px"/>
+      <button id="tdAdd" class="btn-primary btn">Add</button>
+    </div>
+    <div id="tdList" class="mt-4 space-y-2"></div>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">Stats</h3>
+    <div id="tdStats" class="mt-3 space-y-2 text-sm"></div>
+  </div>
+</div>`;
+MOUNT.todo=()=>{
+  const PRI={Low:'#34d399',Medium:'#fbbf24',High:'#f87171'};
+  const get=()=>LS.get('todos',[]);
+  const save=(x)=>LS.set('todos',x);
+  const draw=()=>{
+    const list=get();
+    document.getElementById('tdList').innerHTML=list.map((t,i)=>`
+      <div class="glass-strong p-3 flex items-center gap-3">
+        <input type="checkbox" ${t.done?'checked':''} data-i="${i}"/>
+        <div class="flex-1 ${t.done?'line-through opacity-60':''}">
+          <div class="font-medium">${t.text}</div>
+          <div class="flex gap-2 mt-1 flex-wrap">
+            <span class="chip" style="border-color:${PRI[t.pri]};color:${PRI[t.pri]}">${t.pri}</span>
+            ${(t.tags||[]).map(g=>`<span class="chip">#${g}</span>`).join('')}
+          </div>
+        </div>
+        <button class="btn" data-del="${i}">✕</button>
+      </div>`).join('') || `<div class="text-sm" style="color:var(--ink-dim)">No tasks yet.</div>`;
+    document.querySelectorAll('#tdList [data-i]').forEach(b=>b.onchange=()=>{const l=get();l[+b.dataset.i].done=b.checked;save(l);draw()});
+    document.querySelectorAll('#tdList [data-del]').forEach(b=>b.onclick=()=>{const l=get();l.splice(+b.dataset.del,1);save(l);draw()});
+    const done=list.filter(x=>x.done).length;
+    document.getElementById('tdStats').innerHTML=`
+      <div class="flex justify-between"><span>Total</span><b>${list.length}</b></div>
+      <div class="flex justify-between"><span>Done</span><b>${done}</b></div>
+      <div class="flex justify-between"><span>Open</span><b>${list.length-done}</b></div>
+      <div class="flex justify-between"><span>High pri</span><b>${list.filter(x=>x.pri==='High'&&!x.done).length}</b></div>`;
+  };
+  document.getElementById('tdAdd').onclick=()=>{
+    const text=document.getElementById('tdText').value.trim(); if(!text)return;
+    const pri=document.getElementById('tdPri').value;
+    const tags=document.getElementById('tdTags').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const l=get(); l.unshift({text,pri,tags,done:false}); save(l);
+    document.getElementById('tdText').value=''; document.getElementById('tdTags').value=''; draw();
+  };
+  document.getElementById('tdText').onkeydown=(e)=>{if(e.key==='Enter')document.getElementById('tdAdd').click()};
+  draw();
+};
+
+/* POMODORO */
+VIEWS.pomo=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass flex flex-col items-center">
+    <svg width="260" height="260" viewBox="0 0 100 100" class="my-2">
+      <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+      <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.1)" stroke-width="6" fill="none"/>
+      <circle id="pmRing" cx="50" cy="50" r="44" stroke="url(#pg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+      <text id="pmTime" x="50" y="54" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono" font-size="14" font-weight="700">25:00</text>
+    </svg>
+    <div id="pmMode" class="chip">Focus</div>
+    <div class="flex gap-2 mt-4">
+      <button id="pmStart" class="btn-primary btn">Start</button>
+      <button id="pmPause" class="btn">Pause</button>
+      <button id="pmReset" class="btn">Reset</button>
+    </div>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">Settings</h3>
+    <div class="grid grid-cols-2 gap-3 mt-3">
+      <div><label class="text-xs">Focus (min)</label><input id="pmFocus" type="number" class="input" value="25" min="1"/></div>
+      <div><label class="text-xs">Break (min)</label><input id="pmBreak" type="number" class="input" value="5" min="1"/></div>
+    </div>
+    <div class="mt-4 text-sm" style="color:var(--ink-dim)">An alert tone plays at zero. The ring shows progress; switches between Focus and Break automatically.</div>
+    <div class="mt-3 text-sm">Completed pomodoros: <b id="pmCount">0</b></div>
+  </div>
+</div>`;
+MOUNT.pomo=()=>{
+  let total=25*60, left=total, mode='Focus', running=false, timer=null, count=LS.get('pmCount',0);
+  document.getElementById('pmCount').textContent=count;
+  const render=()=>{
+    const m=String(Math.floor(left/60)).padStart(2,'0'), s=String(left%60).padStart(2,'0');
+    document.getElementById('pmTime').textContent=`${m}:${s}`;
+    document.getElementById('pmRing').setAttribute('stroke-dashoffset', 276*(1-left/total));
+    document.getElementById('pmMode').textContent=mode;
+  };
+  const beep=()=>{try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;o.start();g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.6);o.stop(c.currentTime+.6)}catch{}};
+  const tick=()=>{
+    left--; if(left<=0){
+      beep();
+      if(mode==='Focus'){count++; LS.set('pmCount',count); document.getElementById('pmCount').textContent=count; mode='Break'; total=(+document.getElementById('pmBreak').value||5)*60}
+      else {mode='Focus'; total=(+document.getElementById('pmFocus').value||25)*60}
+      left=total;
+    }
+    render();
+  };
+  document.getElementById('pmStart').onclick=()=>{if(running)return; running=true; timer=setInterval(tick,1000)};
+  document.getElementById('pmPause').onclick=()=>{running=false; clearInterval(timer)};
+  document.getElementById('pmReset').onclick=()=>{running=false; clearInterval(timer); mode='Focus'; total=(+document.getElementById('pmFocus').value||25)*60; left=total; render()};
+  render();
+};
+
+/* WEATHER */
+VIEWS.weather=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass glow-ring">
+    <div class="flex gap-2">
+      <input id="wCity" class="input" placeholder="City (e.g. Tashkent)" value="Tashkent"/>
+      <button id="wGo" class="btn-primary btn">Get</button>
+    </div>
+    <div id="wOut" class="mt-4"></div>
+    <p class="text-xs mt-3" style="color:var(--ink-dim)">Tip: paste your OpenWeather API key into Quick Notes as <code class="mono">OWM:YOUR_KEY</code> to use live data. Otherwise high-quality demo data is shown.</p>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">Forecast (demo)</h3>
+    <div id="wForecast" class="grid grid-cols-5 gap-2 mt-3"></div>
+  </div>
+</div>`;
+MOUNT.weather=()=>{
+  const ICON=(c)=>({Clear:'☀️',Clouds:'☁️',Rain:'🌧️',Snow:'❄️',Thunder:'⛈️',Mist:'🌫️'})[c]||'🌤️';
+  const mock=(city)=>({name:city,main:{temp:18+Math.round(Math.random()*10),humidity:40+Math.round(Math.random()*40),feels_like:19},wind:{speed:(2+Math.random()*5).toFixed(1)},weather:[{main:['Clear','Clouds','Rain'][Math.floor(Math.random()*3)],description:'demo data'}]});
+  const render=(d)=>{
+    document.getElementById('wOut').innerHTML=`
+      <div class="flex items-center gap-4 mt-2">
+        <div class="text-6xl">${ICON(d.weather[0].main)}</div>
+        <div>
+          <div class="text-4xl font-bold">${Math.round(d.main.temp)}°C</div>
+          <div style="color:var(--ink-dim)">${d.name} · ${d.weather[0].main}</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-4 text-sm">
+        <div class="glass-strong p-3"><div style="color:var(--ink-dim)">Feels</div><b>${Math.round(d.main.feels_like||d.main.temp)}°</b></div>
+        <div class="glass-strong p-3"><div style="color:var(--ink-dim)">Humidity</div><b>${d.main.humidity}%</b></div>
+        <div class="glass-strong p-3"><div style="color:var(--ink-dim)">Wind</div><b>${d.wind.speed} m/s</b></div>
+      </div>`;
+    const days=['Mon','Tue','Wed','Thu','Fri'];
+    document.getElementById('wForecast').innerHTML=days.map(dy=>{
+      const c=['Clear','Clouds','Rain','Clear','Clouds'][Math.floor(Math.random()*5)];
+      return `<div class="glass-strong p-2 text-center"><div class="text-xs" style="color:var(--ink-dim)">${dy}</div><div class="text-2xl">${ICON(c)}</div><div class="text-sm font-bold">${15+Math.round(Math.random()*12)}°</div></div>`;
+    }).join('');
+  };
+  document.getElementById('wGo').onclick=async()=>{
+    const city=document.getElementById('wCity').value.trim()||'Tashkent';
+    const notes=LS.get('quickNotes','');
+    const m=notes.match(/OWM:([A-Za-z0-9]+)/);
+    if(m){
+      try{
+        const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${m[1]}&units=metric`);
+        if(r.ok){render(await r.json()); return}
+      }catch{}
+    }
+    render(mock(city));
+  };
+  document.getElementById('wGo').click();
+};
+
+/* CALCULATOR */
+VIEWS.calc=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass">
+    <div id="cDisp" class="mono text-3xl text-right p-4 glass-strong" style="border-radius:12px;min-height:64px"></div>
+    <div class="grid grid-cols-4 gap-2 mt-3" id="cPad"></div>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">History</h3>
+    <div id="cHist" class="mt-2 space-y-1 text-sm max-h-80 overflow-y-auto scroll"></div>
+    <button id="cClr" class="btn mt-2">Clear history</button>
+  </div>
+</div>`;
+MOUNT.calc=()=>{
+  const disp=document.getElementById('cDisp'); let expr='';
+  const keys=['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+','C','(',')','⌫'];
+  document.getElementById('cPad').innerHTML=keys.map(k=>`<button class="btn justify-center" data-k="${k}">${k}</button>`).join('');
+  const drawHist=()=>{
+    const h=LS.get('calcHist',[]);
+    document.getElementById('cHist').innerHTML=h.slice().reverse().map(x=>`<div class="glass p-2 mono">${x}</div>`).join('')||'<div style="color:var(--ink-dim)">Empty.</div>';
+  };
+  drawHist();
+  const render=()=>disp.textContent=expr||'0';
+  document.querySelectorAll('#cPad [data-k]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(k==='C') expr='';
+    else if(k==='⌫') expr=expr.slice(0,-1);
+    else if(k==='='){
+      try{ const r=Function('"use strict";return ('+expr+')')(); const h=LS.get('calcHist',[]); h.push(`${expr} = ${r}`); LS.set('calcHist',h); drawHist(); expr=String(r); }
+      catch{ expr='Error' }
+    } else expr+=k;
+    render();
+  });
+  document.getElementById('cClr').onclick=()=>{LS.set('calcHist',[]); drawHist()};
+  render();
+};
+
+/* PALETTE */
+VIEWS.palette=()=>`
+<div class="card glass">
+  <div class="flex justify-between items-center flex-wrap gap-2">
+    <h3 class="font-bold">🎨 Palette Picker</h3>
+    <div class="flex gap-2"><button id="palGen" class="btn-primary btn">Generate (Space)</button><button id="palLock" class="btn">🔒 Lock all</button></div>
+  </div>
+  <div id="palGrid" class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4"></div>
+  <p class="text-xs mt-3" style="color:var(--ink-dim)">Tip: press Space to roll a new palette. Click any swatch to copy its hex.</p>
+</div>`;
+MOUNT.palette=()=>{
+  let locks=[false,false,false,false,false], colors=[];
+  const rand=()=>'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+  const gen=()=>{colors=colors.length?colors.map((c,i)=>locks[i]?c:rand()):Array.from({length:5},rand); draw()};
+  const draw=()=>{
+    document.getElementById('palGrid').innerHTML=colors.map((c,i)=>`
+      <div class="rounded-2xl overflow-hidden glow-ring" style="height:160px;background:${c};position:relative" data-i="${i}">
+        <div class="absolute inset-x-0 bottom-0 p-2 flex items-center justify-between" style="background:rgba(0,0,0,.35);backdrop-filter:blur(6px)">
+          <span class="mono text-sm text-white">${c}</span>
+          <button class="btn" data-lock="${i}">${locks[i]?'🔒':'🔓'}</button>
+        </div>
+      </div>`).join('');
+    document.querySelectorAll('#palGrid [data-i]').forEach(el=>el.onclick=(e)=>{
+      if(e.target.closest('[data-lock]'))return; navigator.clipboard.writeText(colors[+el.dataset.i]);
+    });
+    document.querySelectorAll('#palGrid [data-lock]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();locks[+b.dataset.lock]=!locks[+b.dataset.lock];draw()});
+  };
+  document.getElementById('palGen').onclick=gen;
+  document.getElementById('palLock').onclick=()=>{locks=locks.map(()=>true); draw()};
+  const sp=(e)=>{if(e.code==='Space'&&State.current==='palette'){e.preventDefault();gen()}};
+  window.addEventListener('keydown',sp,{once:false});
+  gen();
+};
+
+/* GLASS CSS GEN */
+VIEWS.glass=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass">
+    <h3 class="font-bold">🪟 Glassmorphism CSS Generator</h3>
+    <div class="grid gap-3 mt-3">
+      <label class="text-xs">Blur <span id="gBlurV" class="mono">14</span>px<input id="gBlur" type="range" min="0" max="40" value="14" class="w-full"/></label>
+      <label class="text-xs">Transparency <span id="gOpV" class="mono">0.25</span><input id="gOp" type="range" min="0" max="1" step=".01" value=".25" class="w-full"/></label>
+      <label class="text-xs">Saturation <span id="gSatV" class="mono">160</span>%<input id="gSat" type="range" min="50" max="250" value="160" class="w-full"/></label>
+      <label class="text-xs">Border <span id="gBV" class="mono">0.18</span><input id="gB" type="range" min="0" max="1" step=".01" value=".18" class="w-full"/></label>
+      <label class="text-xs">Radius <span id="gRV" class="mono">18</span>px<input id="gR" type="range" min="0" max="40" value="18" class="w-full"/></label>
+      <label class="text-xs">Tint<input id="gTint" type="color" value="#ffffff" class="w-full h-10 rounded-md"/></label>
+    </div>
+    <pre id="gCSS" class="mono text-xs glass p-3 mt-3 whitespace-pre-wrap" style="border-radius:12px"></pre>
+    <button id="gCopy" class="btn-primary btn mt-2">📋 Copy CSS</button>
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,#22d3ee,#a855f7,#f472b6);min-height:300px;display:flex;align-items:center;justify-content:center">
+    <div id="gPrev" style="width:60%;height:60%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">Live Preview</div>
+  </div>
+</div>`;
+MOUNT.glass=()=>{
+  const ids=['gBlur','gOp','gSat','gB','gR','gTint'];
+  const upd=()=>{
+    const b=+gBlur.value,o=+gOp.value,s=+gSat.value,bd=+gB.value,r=+gR.value,t=gTint.value;
+    const rgb=t.match(/.{2}/g).slice(1).map(x=>parseInt(x,16));
+    const bg=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${o})`;
+    gBlurV.textContent=b; gOpV.textContent=o; gSatV.textContent=s; gBV.textContent=bd; gRV.textContent=r;
+    const css=`background: ${bg};
+backdrop-filter: blur(${b}px) saturate(${s}%);
+border: 1px solid rgba(255,255,255,${bd});
+border-radius: ${r}px;
+box-shadow: 0 8px 32px rgba(0,0,0,0.25);`;
+    gCSS.textContent=css;
+    gPrev.style.cssText='display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;width:60%;height:60%;'+css;
+  };
+  ids.forEach(id=>document.getElementById(id).oninput=upd);
+  document.getElementById('gCopy').onclick=()=>navigator.clipboard.writeText(gCSS.textContent);
+  upd();
+};
+
+/* PIXEL ART */
+VIEWS.pixel=()=>`
+<div class="card glass">
+  <div class="flex flex-wrap gap-2 items-center">
+    <input id="pxColor" type="color" value="#22d3ee" class="h-10 w-14 rounded"/>
+    <select id="pxSize" class="select" style="width:120px"><option value="16">16×16</option><option value="24" selected>24×24</option><option value="32">32×32</option></select>
+    <button id="pxClr" class="btn">Reset</button>
+    <button id="pxErase" class="btn">Eraser</button>
+    <span class="text-xs" style="color:var(--ink-dim)">Click & drag to draw</span>
+  </div>
+  <div id="pxGrid" class="mt-4 inline-grid p-3 glass-strong" style="gap:0;border-radius:12px"></div>
+</div>`;
+MOUNT.pixel=()=>{
+  let erase=false, down=false;
+  const build=()=>{
+    const n=+document.getElementById('pxSize').value;
+    const g=document.getElementById('pxGrid');
+    g.style.gridTemplateColumns=`repeat(${n},22px)`;
+    g.innerHTML=Array.from({length:n*n}).map(()=>'<div class="pixel"></div>').join('');
+    g.querySelectorAll('.pixel').forEach(p=>{
+      const paint=()=>{p.style.background=erase?'transparent':document.getElementById('pxColor').value};
+      p.onmousedown=()=>{down=true; paint()};
+      p.onmouseenter=()=>{if(down)paint()};
+    });
+  };
+  document.onmouseup=()=>down=false;
+  document.getElementById('pxClr').onclick=build;
+  document.getElementById('pxSize').onchange=build;
+  document.getElementById('pxErase').onclick=()=>{erase=!erase; document.getElementById('pxErase').textContent=erase?'Drawing':'Eraser'};
+  build();
+};
+
+/* GRADIENT MAKER */
+VIEWS.gradient=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass">
+    <h3 class="font-bold">🌈 Gradient Maker</h3>
+    <div class="flex gap-2 items-center mt-3">
+      <label class="text-xs">Angle <span id="grAngV" class="mono">135</span>°<input id="grAng" type="range" min="0" max="360" value="135" class="w-full"/></label>
+    </div>
+    <div id="grStops" class="mt-3 space-y-2"></div>
+    <button id="grAdd" class="btn mt-2">+ Add stop</button>
+    <pre id="grCSS" class="mono text-xs glass p-3 mt-3 whitespace-pre-wrap" style="border-radius:12px"></pre>
+    <button id="grCopy" class="btn-primary btn mt-2">📋 Copy</button>
+  </div>
+  <div id="grPrev" class="card" style="min-height:300px;border-radius:18px"></div>
+</div>`;
+MOUNT.gradient=()=>{
+  let stops=[{c:'#22d3ee',p:0},{c:'#a855f7',p:50},{c:'#f472b6',p:100}];
+  const draw=()=>{
+    document.getElementById('grAngV').textContent=document.getElementById('grAng').value;
+    document.getElementById('grStops').innerHTML=stops.map((s,i)=>`
+      <div class="flex items-center gap-2 glass p-2">
+        <input type="color" value="${s.c}" data-c="${i}"/>
+        <input type="range" min="0" max="100" value="${s.p}" data-p="${i}" class="flex-1"/>
+        <span class="mono text-xs w-12 text-right">${s.p}%</span>
+        <button class="btn" data-d="${i}">✕</button>
+      </div>`).join('');
+    const g=`linear-gradient(${document.getElementById('grAng').value}deg, ${stops.map(s=>`${s.c} ${s.p}%`).join(', ')})`;
+    document.getElementById('grCSS').textContent=`background: ${g};`;
+    document.getElementById('grPrev').style.background=g;
+    document.querySelectorAll('#grStops [data-c]').forEach(el=>el.oninput=()=>{stops[+el.dataset.c].c=el.value;draw()});
+    document.querySelectorAll('#grStops [data-p]').forEach(el=>el.oninput=()=>{stops[+el.dataset.p].p=+el.value;draw()});
+    document.querySelectorAll('#grStops [data-d]').forEach(el=>el.onclick=()=>{if(stops.length>2){stops.splice(+el.dataset.d,1);draw()}});
+  };
+  document.getElementById('grAng').oninput=draw;
+  document.getElementById('grAdd').onclick=()=>{stops.push({c:'#ffffff',p:50});draw()};
+  document.getElementById('grCopy').onclick=()=>navigator.clipboard.writeText(document.getElementById('grCSS').textContent);
+  draw();
+};
+
+/* WATER */
+VIEWS.water=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass flex flex-col items-center">
+    <div style="position:relative;width:140px;height:260px;border:3px solid var(--cyan);border-radius:20px 20px 30px 30px;overflow:hidden;background:rgba(255,255,255,.05)">
+      <div id="wBar" style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#22d3ee,#0ea5e9);height:0%;transition:height .4s"></div>
+    </div>
+    <div id="wPct" class="grad-text font-bold text-3xl mt-3"></div>
+    <div id="wText" class="text-sm" style="color:var(--ink-dim)"></div>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">Log intake</h3>
+    <div class="flex gap-2 mt-3 flex-wrap">
+      <button class="btn" data-add="250">+250 ml</button>
+      <button class="btn" data-add="500">+500 ml</button>
+      <button class="btn" data-add="-250">−250 ml</button>
+      <button class="btn" data-add="0">Reset</button>
+    </div>
+    <div class="mt-4"><label class="text-xs">Daily goal (ml)</label><input id="wGoal" type="number" class="input" /></div>
+  </div>
+</div>`;
+MOUNT.water=()=>{
+  const get=()=>LS.get('water',{ml:0,goal:2500});
+  const save=(d)=>LS.set('water',d);
+  const draw=()=>{
+    const d=get(); document.getElementById('wGoal').value=d.goal;
+    const pct=Math.max(0,Math.min(100,Math.round(d.ml/d.goal*100)));
+    document.getElementById('wBar').style.height=pct+'%';
+    document.getElementById('wPct').textContent=pct+'%';
+    document.getElementById('wText').textContent=`${d.ml} / ${d.goal} ml`;
+  };
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const d=get(); const v=+b.dataset.add; if(v===0) d.ml=0; else d.ml=Math.max(0,d.ml+v); save(d); draw()});
+  document.getElementById('wGoal').oninput=()=>{const d=get(); d.goal=+document.getElementById('wGoal').value||2500; save(d); draw()};
+  draw();
+};
+
+/* HABIT */
+VIEWS.habit=()=>`
+<div class="card glass">
+  <div class="flex justify-between items-center flex-wrap gap-2">
+    <h3 class="font-bold">📈 Habit Tracker</h3>
+    <div class="flex gap-2"><input id="hbName" class="input" placeholder="Add habit (e.g. Read)"/><button id="hbAdd" class="btn-primary btn">Add</button></div>
+  </div>
+  <div id="hbGrid" class="mt-4 overflow-x-auto"></div>
+</div>`;
+MOUNT.habit=()=>{
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const get=()=>LS.get('habits',[{name:'Code',marks:[false,false,false,false,false,false,false],streak:0},{name:'Read',marks:[false,false,false,false,false,false,false],streak:0},{name:'Exercise',marks:[false,false,false,false,false,false,false],streak:0}]);
+  let data=get();
+  const save=()=>LS.set('habits',data);
+  const draw=()=>{
+    document.getElementById('hbGrid').innerHTML=`
+      <table class="w-full text-sm"><thead><tr><th class="text-left p-2">Habit</th>${days.map(d=>`<th class="p-2">${d}</th>`).join('')}<th class="p-2">🔥</th><th></th></tr></thead><tbody>
+      ${data.map((h,i)=>`<tr class="glass-strong"><td class="p-2 font-medium">${h.name}</td>${h.marks.map((m,j)=>`<td class="p-2 text-center"><input type="checkbox" data-h="${i}" data-d="${j}" ${m?'checked':''}/></td>`).join('')}<td class="p-2 text-center">${h.streak}</td><td class="p-2"><button class="btn" data-del="${i}">✕</button></td></tr>`).join('')}
+      </tbody></table>`;
+    document.querySelectorAll('[data-h]').forEach(c=>c.onchange=()=>{
+      const h=+c.dataset.h, d=+c.dataset.d; data[h].marks[d]=c.checked;
+      data[h].streak=data[h].marks.filter(Boolean).length; save(); draw();
+    });
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{data.splice(+b.dataset.del,1); save(); draw()});
+  };
+  document.getElementById('hbAdd').onclick=()=>{const n=document.getElementById('hbName').value.trim(); if(!n)return; data.push({name:n,marks:Array(7).fill(false),streak:0}); save(); document.getElementById('hbName').value=''; draw()};
+  draw();
+};
+
+/* FLASH */
+const FLASH_CARDS=[
+  {w:'Resilient',t:'qayishqoq, mustahkam',p:'/rɪˈzɪliənt/'},
+  {w:'Eloquent',t:'notiqona, ravon gapiruvchi',p:'/ˈɛləkwənt/'},
+  {w:'Curate',t:'tanlab, tuzib chiqmoq',p:'/kjʊˈreɪt/'},
+  {w:'Pragmatic',t:'amaliy, real',p:'/præɡˈmætɪk/'},
+  {w:'Ubiquitous',t:'hamma joyda mavjud',p:'/juːˈbɪkwɪtəs/'},
+  {w:'Mitigate',t:'kamaytirmoq, yumshatmoq',p:'/ˈmɪtɪɡeɪt/'},
+  {w:'Resonate',t:'jaranglamoq, ta\'sir qilmoq',p:'/ˈrɛzəneɪt/'}
+];
+VIEWS.flash=()=>`
+<div class="card glass max-w-xl mx-auto">
+  <div class="flex justify-between items-center">
+    <h3 class="font-bold">🃏 Flashcards</h3>
+    <span id="fcCount" class="chip"></span>
+  </div>
+  <div id="fcCard" class="flip-card mt-4" style="height:240px">
+    <div class="flip-inner glass-strong" style="border-radius:16px">
+      <div class="flip-face">
+        <div class="text-center"><div class="text-3xl font-bold grad-text" id="fcW"></div><div class="mono text-xs mt-2" style="color:var(--ink-dim)" id="fcP"></div></div>
+      </div>
+      <div class="flip-face flip-back">
+        <div class="text-2xl font-semibold text-center px-4" id="fcT"></div>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-center gap-2 mt-4">
+    <button id="fcPrev" class="btn">◀ Prev</button>
+    <button id="fcFlip" class="btn-primary btn">Flip</button>
+    <button id="fcNext" class="btn">Next ▶</button>
+  </div>
+</div>`;
+MOUNT.flash=()=>{
+  let i=0;
+  const card=document.getElementById('fcCard');
+  const draw=()=>{
+    const c=FLASH_CARDS[i]; fcW.textContent=c.w; fcP.textContent=c.p; fcT.textContent=c.t;
+    fcCount.textContent=`${i+1} / ${FLASH_CARDS.length}`;
+    card.classList.remove('flipped');
+  };
+  document.getElementById('fcFlip').onclick=()=>card.classList.toggle('flipped');
+  card.onclick=()=>card.classList.toggle('flipped');
+  document.getElementById('fcPrev').onclick=()=>{i=(i-1+FLASH_CARDS.length)%FLASH_CARDS.length; draw()};
+  document.getElementById('fcNext').onclick=()=>{i=(i+1)%FLASH_CARDS.length; draw()};
+  draw();
+};
+
+/* WORD COUNTER */
+VIEWS.wordc=()=>`
+<div class="grid gap-4 lg:grid-cols-3">
+  <div class="card glass lg:col-span-2">
+    <h3 class="font-bold">📝 Word Counter</h3>
+    <textarea id="wcText" class="textarea mt-3" rows="14" placeholder="Paste or write text..."></textarea>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">Stats</h3>
+    <div id="wcStats" class="mt-3 space-y-2 text-sm"></div>
+  </div>
+</div>`;
+MOUNT.wordc=()=>{
+  const upd=()=>{
+    const t=document.getElementById('wcText').value;
+    const chars=t.length, words=(t.trim().match(/\S+/g)||[]).length, sentences=(t.match(/[.!?]+/g)||[]).length;
+    const read=Math.max(1,Math.ceil(words/200));
+    document.getElementById('wcStats').innerHTML=`
+      <div class="flex justify-between"><span>Characters</span><b>${chars}</b></div>
+      <div class="flex justify-between"><span>Words</span><b>${words}</b></div>
+      <div class="flex justify-between"><span>Sentences</span><b>${sentences}</b></div>
+      <div class="flex justify-between"><span>Reading time</span><b>~${read} min</b></div>`;
+  };
+  document.getElementById('wcText').oninput=upd; upd();
+};
+
+/* PASSWORD */
+VIEWS.pass=()=>`
+<div class="card glass max-w-2xl mx-auto">
+  <h3 class="font-bold">🔐 Password Generator</h3>
+  <div class="mt-3 flex gap-2">
+    <input id="pwOut" class="input mono" readonly/>
+    <button id="pwCopy" class="btn">📋</button>
+    <button id="pwGen" class="btn-primary btn">Generate</button>
+  </div>
+  <div class="mt-3"><label class="text-xs">Length <span id="pwLenV" class="mono">16</span></label><input id="pwLen" type="range" min="6" max="48" value="16" class="w-full"/></div>
+  <div class="grid grid-cols-2 gap-2 mt-3 text-sm">
+    <label class="flex items-center gap-2"><input type="checkbox" id="pwU" checked/> Uppercase</label>
+    <label class="flex items-center gap-2"><input type="checkbox" id="pwL" checked/> Lowercase</label>
+    <label class="flex items-center gap-2"><input type="checkbox" id="pwN" checked/> Numbers</label>
+    <label class="flex items-center gap-2"><input type="checkbox" id="pwS"/> Symbols</label>
+  </div>
+  <div class="mt-3">
+    <div class="text-xs" style="color:var(--ink-dim)">Strength</div>
+    <div class="h-2 mt-1 rounded-full glass overflow-hidden"><div id="pwBar" style="height:100%;width:0%;background:var(--grad);transition:.3s"></div></div>
+    <div id="pwLabel" class="text-xs mt-1"></div>
+  </div>
+</div>`;
+MOUNT.pass=()=>{
+  const gen=()=>{
+    const len=+document.getElementById('pwLen').value;
+    let set=''; if(pwU.checked)set+='ABCDEFGHIJKLMNOPQRSTUVWXYZ'; if(pwL.checked)set+='abcdefghijklmnopqrstuvwxyz'; if(pwN.checked)set+='0123456789'; if(pwS.checked)set+='!@#$%^&*()-_=+[]{}<>?';
+    if(!set)set='abcdefghijklmnopqrstuvwxyz';
+    let p=''; const a=new Uint32Array(len); crypto.getRandomValues(a); for(let i=0;i<len;i++) p+=set[a[i]%set.length];
+    pwOut.value=p;
+    let score=0; if(len>=12)score++; if(len>=18)score++; if(pwU.checked&&pwL.checked)score++; if(pwN.checked)score++; if(pwS.checked)score++;
+    const labels=['Very weak','Weak','OK','Good','Strong','Excellent'];
+    pwBar.style.width=(score/5*100)+'%';
+    pwLabel.textContent=labels[score];
+  };
+  pwLen.oninput=()=>{pwLenV.textContent=pwLen.value; gen()};
+  [pwU,pwL,pwN,pwS].forEach(c=>c.onchange=gen);
+  pwCopy.onclick=()=>navigator.clipboard.writeText(pwOut.value);
+  document.getElementById('pwGen').onclick=gen; gen();
+};
+
+/* QR */
+VIEWS.qr=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass">
+    <h3 class="font-bold">📱 QR Generator</h3>
+    <textarea id="qrText" class="textarea mt-3" rows="6" placeholder="https://lovable.dev">https://lovable.dev</textarea>
+    <div class="grid grid-cols-2 gap-2 mt-2">
+      <div><label class="text-xs">Size</label><input id="qrSize" type="number" class="input" value="240"/></div>
+      <div><label class="text-xs">Color</label><input id="qrColor" type="color" class="input" value="#000000"/></div>
+    </div>
+    <button id="qrGo" class="btn-primary btn mt-3">Generate</button>
+  </div>
+  <div class="card glass flex items-center justify-center"><div id="qrOut" class="p-3 bg-white rounded-xl"></div></div>
+</div>`;
+MOUNT.qr=()=>{
+  const go=()=>{
+    qrOut.innerHTML='';
+    new QRCode(qrOut,{text:qrText.value||' ',width:+qrSize.value||240,height:+qrSize.value||240,colorDark:qrColor.value,colorLight:'#ffffff'});
+  };
+  document.getElementById('qrGo').onclick=go; go();
+};
+
+/* CURRENCY */
+VIEWS.curr=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass">
+    <h3 class="font-bold">💱 Currency</h3>
+    <div class="flex gap-2 mt-3"><input id="crAmt" type="number" class="input" value="100"/><select id="crFrom" class="select"></select><span class="self-center">→</span><select id="crTo" class="select"></select></div>
+    <div id="crOut" class="text-3xl font-bold grad-text mt-4"></div>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">Rates (vs USD) — editable</h3>
+    <div id="crRates" class="mt-3 grid grid-cols-2 gap-2"></div>
+    <button id="crSave" class="btn-primary btn mt-3">Save</button>
+  </div>
+</div>`;
+MOUNT.curr=()=>{
+  let rates=LS.get('fx',{USD:1,EUR:0.92,RUB:90,UZS:12600});
+  const cur=['USD','EUR','RUB','UZS'];
+  crFrom.innerHTML=cur.map(c=>`<option>${c}</option>`).join(''); crTo.innerHTML=crFrom.innerHTML; crTo.value='UZS';
+  const drawRates=()=>{crRates.innerHTML=cur.map(c=>`<label class="glass p-2 flex justify-between items-center"><span>${c}</span><input data-r="${c}" class="input mono" style="width:120px" value="${rates[c]}"/></label>`).join('')};
+  const conv=()=>{const a=+crAmt.value||0; const usd=a/rates[crFrom.value]; crOut.textContent=(usd*rates[crTo.value]).toFixed(2)+' '+crTo.value};
+  [crAmt,crFrom,crTo].forEach(e=>e.oninput=conv); crTo.onchange=conv; crFrom.onchange=conv;
+  document.getElementById('crSave').onclick=()=>{document.querySelectorAll('[data-r]').forEach(i=>rates[i.dataset.r]=+i.value); LS.set('fx',rates); conv()};
+  drawRates(); conv();
+};
+
+/* WORLD CLOCKS */
+VIEWS.world=()=>`
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="wcGrid"></div>`;
+MOUNT.world=()=>{
+  const zones=[{c:'Tashkent',tz:'Asia/Tashkent'},{c:'New York',tz:'America/New_York'},{c:'London',tz:'Europe/London'},{c:'Tokyo',tz:'Asia/Tokyo'}];
+  const draw=()=>{
+    document.getElementById('wcGrid').innerHTML=zones.map(z=>{
+      const d=new Date(new Date().toLocaleString('en-US',{timeZone:z.tz}));
+      const h=d.getHours(); const night=h<6||h>=19;
+      return `<div class="card glow-ring" style="background:${night?'linear-gradient(135deg,#0c1136,#1e1247)':'linear-gradient(135deg,#fde68a55,#fb718555)'};border:1px solid var(--border)">
+        <div class="flex justify-between"><div class="font-bold">${z.c}</div><div>${night?'🌙':'☀️'}</div></div>
+        <div class="mono text-3xl mt-3">${d.toLocaleTimeString()}</div>
+        <div class="text-xs mt-1" style="color:var(--ink-dim)">${d.toLocaleDateString(undefined,{weekday:'long'})}</div>
+      </div>`;
+    }).join('');
+  };
+  draw(); const t=setInterval(()=>{if(!document.getElementById('wcGrid')){clearInterval(t);return}draw()},1000);
+};
+
+/* RPS */
+VIEWS.rps=()=>`
+<div class="card glass max-w-xl mx-auto text-center">
+  <h3 class="font-bold">✊ Rock · Paper · Scissors</h3>
+  <div class="flex justify-around items-center my-6">
+    <div><div class="text-xs">You</div><div id="rYou" class="text-6xl">❔</div></div>
+    <div class="mono text-3xl grad-text" id="rScore">0 : 0</div>
+    <div><div class="text-xs">AI</div><div id="rAI" class="text-6xl">❔</div></div>
+  </div>
+  <div id="rRes" class="text-xl font-bold mb-4"></div>
+  <div class="flex justify-center gap-3">
+    <button class="btn-primary btn" data-r="rock">✊ Rock</button>
+    <button class="btn-primary btn" data-r="paper">✋ Paper</button>
+    <button class="btn-primary btn" data-r="scissors">✌ Scissors</button>
+  </div>
+</div>`;
+MOUNT.rps=()=>{
+  let s=LS.get('rps',{w:0,l:0});
+  const E={rock:'✊',paper:'✋',scissors:'✌'};
+  const beats={rock:'scissors',paper:'rock',scissors:'paper'};
+  const draw=()=>document.getElementById('rScore').textContent=`${s.w} : ${s.l}`; draw();
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+    const y=b.dataset.r, opts=Object.keys(E); const a=opts[Math.floor(Math.random()*3)];
+    rYou.textContent=E[y]; rAI.textContent=E[a];
+    let r='Draw'; if(beats[y]===a){r='You win 🎉'; s.w++} else if(beats[a]===y){r='You lose 😢'; s.l++}
+    rRes.textContent=r; LS.set('rps',s); draw();
+  });
+};
+
+/* MEMORY MATCH */
+VIEWS.mem=()=>`
+<div class="card glass">
+  <div class="flex justify-between flex-wrap gap-2">
+    <h3 class="font-bold">🧠 Memory Match</h3>
+    <div class="flex gap-2"><span class="chip">Moves: <b id="mMoves">0</b></span><span class="chip">Matched: <b id="mMatch">0</b></span><button id="mNew" class="btn-primary btn">New game</button></div>
+  </div>
+  <div id="mBoard" class="mt-4 grid grid-cols-4 sm:grid-cols-6 gap-2 max-w-xl mx-auto"></div>
+  <div id="mWin" class="text-center mt-4 grad-text font-bold text-xl"></div>
+</div>`;
+MOUNT.mem=()=>{
+  const EM=['🚀','✨','🎨','🎯','🔥','💎','🌈','⚡','🪐','🧩','🎮','🎵'];
+  let deck,flipped=[],lock=false,moves=0,matched=0;
+  const start=()=>{
+    const cards=[...EM,...EM].sort(()=>Math.random()-.5);
+    deck=cards.map((c)=>({c,m:false,f:false}));
+    flipped=[]; lock=false; moves=0; matched=0; mMoves.textContent=0; mMatch.textContent=0; mWin.textContent='';
+    mBoard.innerHTML=deck.map((d,i)=>`<div class="memcard" data-i="${i}"><div class="memcard-inner"><div class="memface memfront">?</div><div class="memface memback">${d.c}</div></div></div>`).join('');
+    mBoard.querySelectorAll('.memcard').forEach(el=>el.onclick=()=>flip(+el.dataset.i,el));
+  };
+  const flip=(i,el)=>{
+    if(lock||deck[i].f||deck[i].m)return;
+    deck[i].f=true; el.classList.add('flipped'); flipped.push({i,el});
+    if(flipped.length===2){
+      moves++; mMoves.textContent=moves; lock=true;
+      setTimeout(()=>{
+        const [a,b]=flipped;
+        if(deck[a.i].c===deck[b.i].c){deck[a.i].m=deck[b.i].m=true; a.el.classList.add('matched'); b.el.classList.add('matched'); matched++; mMatch.textContent=matched; if(matched===EM.length) mWin.textContent=`🎉 Solved in ${moves} moves!`;}
+        else {deck[a.i].f=deck[b.i].f=false; a.el.classList.remove('flipped'); b.el.classList.remove('flipped');}
+        flipped=[]; lock=false;
+      },700);
+    }
+  };
+  document.getElementById('mNew').onclick=start; start();
+};
+
+/* GUESS */
+VIEWS.guess=()=>`
+<div class="card glass max-w-md mx-auto text-center">
+  <h3 class="font-bold">🎯 Guess the Number (1-100)</h3>
+  <div class="flex gap-2 mt-4"><input id="gNum" type="number" class="input" placeholder="Your guess"/><button id="gGo" class="btn-primary btn">Guess</button></div>
+  <div id="gMsg" class="text-xl mt-4 font-semibold">Make your first guess!</div>
+  <div class="mt-3 text-sm" style="color:var(--ink-dim)">Attempts: <b id="gAtt">0</b> · Best: <b id="gBest">—</b></div>
+  <button id="gNew" class="btn mt-3">New game</button>
+</div>`;
+MOUNT.guess=()=>{
+  let target,att; const newG=()=>{target=Math.floor(Math.random()*100)+1; att=0; gAtt.textContent=0; gMsg.textContent='Make your first guess!'};
+  newG();
+  gBest.textContent=LS.get('guessBest','—');
+  document.getElementById('gGo').onclick=()=>{
+    const n=+gNum.value; if(!n)return; att++; gAtt.textContent=att;
+    if(n===target){
+      gMsg.textContent=`🎉 Correct in ${att}!`;
+      const b=LS.get('guessBest',999); if(att<b){LS.set('guessBest',att); gBest.textContent=att}
+    } else gMsg.textContent=n<target?'Higher! 📈':'Lower! 📉';
+  };
+  document.getElementById('gNew').onclick=newG;
+};
+
+/* STOPWATCH */
+VIEWS.stop=()=>`
+<div class="card glass max-w-md mx-auto text-center">
+  <h3 class="font-bold">⏲️ Stopwatch</h3>
+  <div id="swT" class="mono text-5xl grad-text mt-4">00:00.000</div>
+  <div class="flex justify-center gap-2 mt-4">
+    <button id="swS" class="btn-primary btn">Start</button>
+    <button id="swP" class="btn">Pause</button>
+    <button id="swL" class="btn">Lap</button>
+    <button id="swR" class="btn">Reset</button>
+  </div>
+  <div id="swLaps" class="mt-4 space-y-1 max-h-60 overflow-y-auto scroll"></div>
+</div>`;
+MOUNT.stop=()=>{
+  let start=0,acc=0,timer=null,laps=[];
+  const fmt=(t)=>{const m=String(Math.floor(t/60000)).padStart(2,'0'),s=String(Math.floor(t/1000)%60).padStart(2,'0'),ms=String(t%1000).padStart(3,'0');return `${m}:${s}.${ms}`};
+  const render=()=>{swT.textContent=fmt(acc+(start?Date.now()-start:0))};
+  swS.onclick=()=>{if(start)return; start=Date.now(); timer=setInterval(render,31)};
+  swP.onclick=()=>{if(!start)return; acc+=Date.now()-start; start=0; clearInterval(timer); render()};
+  swR.onclick=()=>{start=0; acc=0; laps=[]; clearInterval(timer); render(); swLaps.innerHTML=''};
+  swL.onclick=()=>{const t=acc+(start?Date.now()-start:0); laps.unshift(t); swLaps.innerHTML=laps.map((x,i)=>`<div class="glass p-2 flex justify-between mono"><span>Lap ${laps.length-i}</span><span>${fmt(x)}</span></div>`).join('')};
+  render();
+};
+
+/* MARKDOWN */
+VIEWS.md=()=>`
+<div class="grid gap-4 lg:grid-cols-2 h-full">
+  <div class="card glass flex flex-col"><h3 class="font-bold mb-2">Markdown</h3><textarea id="mdIn" class="textarea flex-1 mono" style="min-height:400px"># Hello Nebula
+
+Type **markdown** _live_.
+
+- One
+- Two
+- Three
+
+\`\`\`js
+console.log("hi")
+\`\`\`</textarea></div>
+  <div class="card glass flex flex-col"><h3 class="font-bold mb-2">Preview</h3><div id="mdOut" class="prose prose-invert max-w-none overflow-y-auto scroll" style="min-height:400px"></div></div>
+</div>
+<style>
+#mdOut h1{font-size:1.6rem;font-weight:700;margin:.5rem 0} #mdOut h2{font-size:1.3rem;font-weight:700;margin:.4rem 0}
+#mdOut p{margin:.4rem 0;color:var(--ink-dim)} #mdOut ul{list-style:disc;padding-left:1.2rem}
+#mdOut code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-family:JetBrains Mono} 
+#mdOut pre{background:rgba(0,0,0,.4);padding:.8rem;border-radius:10px;overflow:auto;font-family:JetBrains Mono;font-size:.85rem}
+#mdOut a{color:var(--cyan)}
+</style>`;
+MOUNT.md=()=>{
+  const upd=()=>{mdOut.innerHTML=marked.parse(mdIn.value||'')};
+  mdIn.oninput=upd; upd();
+};
+
+/* TYPING */
+const TYPING_TEXTS=[
+  "The quick brown fox jumps over the lazy dog and disappears into the misty morning.",
+  "Design is not just what it looks like and feels like; design is how it works.",
+  "Simplicity is the ultimate sophistication, and clarity is the heart of great writing.",
+  "Code is read more often than it is written, so optimize for the reader, not the author."
+];
+VIEWS.typing=()=>`
+<div class="card glass max-w-3xl mx-auto">
+  <h3 class="font-bold">⌨️ Typing Trainer</h3>
+  <div id="tyTarget" class="text-lg mt-3 mono p-3 glass-strong" style="border-radius:12px;line-height:1.8"></div>
+  <textarea id="tyIn" class="textarea mt-3 mono" rows="3" placeholder="Start typing here..."></textarea>
+  <div class="flex gap-3 mt-3 text-sm">
+    <span class="chip">WPM: <b id="tyWpm">0</b></span>
+    <span class="chip">Accuracy: <b id="tyAcc">100%</b></span>
+    <span class="chip">Time: <b id="tyTime">0s</b></span>
+    <button id="tyNew" class="btn ml-auto">New text</button>
+  </div>
+</div>`;
+MOUNT.typing=()=>{
+  let target='',started=0,timer=null;
+  const pick=()=>{target=TYPING_TEXTS[Math.floor(Math.random()*TYPING_TEXTS.length)]; tyTarget.innerHTML=target.split('').map(c=>`<span>${c}</span>`).join(''); tyIn.value=''; started=0; clearInterval(timer); tyWpm.textContent=0; tyAcc.textContent='100%'; tyTime.textContent='0s'};
+  tyIn.oninput=()=>{
+    if(!started){started=Date.now(); timer=setInterval(()=>{tyTime.textContent=Math.floor((Date.now()-started)/1000)+'s'},250)}
+    const v=tyIn.value; let correct=0;
+    [...tyTarget.children].forEach((s,i)=>{
+      if(v[i]==null) s.style.color='var(--ink-dim)';
+      else if(v[i]===target[i]){s.style.color='var(--green)'; correct++}
+      else s.style.color='var(--red)';
+    });
+    const mins=(Date.now()-started)/60000;
+    tyWpm.textContent=Math.max(0,Math.round((v.length/5)/Math.max(mins,.01)));
+    tyAcc.textContent=Math.round((correct/Math.max(v.length,1))*100)+'%';
+    if(v===target) clearInterval(timer);
+  };
+  document.getElementById('tyNew').onclick=pick;
+  pick();
+};
+
+/* WHEEL */
+VIEWS.wheel=()=>`
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="card glass flex flex-col items-center">
+    <h3 class="font-bold mb-3">🎡 Decision Wheel</h3>
+    <div style="position:relative;width:320px;height:320px">
+      <div class="wheel-pointer"></div>
+      <svg id="whSvg" width="320" height="320" viewBox="0 0 100 100" style="transition:transform 4s cubic-bezier(.17,.67,.21,.99)"></svg>
+    </div>
+    <button id="whSpin" class="btn-primary btn mt-4">SPIN!</button>
+    <div id="whResult" class="mt-3 grad-text font-bold text-xl"></div>
+  </div>
+  <div class="card glass">
+    <h3 class="font-bold">Slices</h3>
+    <div class="flex gap-2 mt-3"><input id="whIn" class="input" placeholder="Add option"/><button id="whAdd" class="btn-primary btn">Add</button></div>
+    <div id="whList" class="mt-3 space-y-1"></div>
+  </div>
+</div>`;
+MOUNT.wheel=()=>{
+  let items=LS.get('wheel',['Pizza','Sushi','Burger','Salad','Tacos','Pasta']);
+  const COL=['#22d3ee','#a855f7','#f472b6','#34d399','#fbbf24','#60a5fa','#f87171','#facc15'];
+  let angle=0;
+  const draw=()=>{
+    const n=items.length||1, step=360/n;
+    let svg=''; items.forEach((it,i)=>{
+      const a1=i*step*Math.PI/180-Math.PI/2, a2=(i+1)*step*Math.PI/180-Math.PI/2;
+      const x1=50+50*Math.cos(a1),y1=50+50*Math.sin(a1),x2=50+50*Math.cos(a2),y2=50+50*Math.sin(a2);
+      const large=step>180?1:0;
+      svg+=`<path d="M50,50 L${x1},${y1} A50,50 0 ${large} 1 ${x2},${y2} Z" fill="${COL[i%COL.length]}"/>`;
+      const ta=(a1+a2)/2, tx=50+30*Math.cos(ta), ty=50+30*Math.sin(ta);
+      svg+=`<text x="${tx}" y="${ty}" text-anchor="middle" font-size="5" fill="#0b1230" font-weight="700">${it.slice(0,8)}</text>`;
+    });
+    whSvg.innerHTML=svg;
+    whList.innerHTML=items.map((it,i)=>`<div class="glass p-2 flex justify-between"><span>${it}</span><button class="btn" data-d="${i}">✕</button></div>`).join('');
+    whList.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.d,1); LS.set('wheel',items); draw()});
+  };
+  document.getElementById('whAdd').onclick=()=>{const v=whIn.value.trim(); if(!v)return; items.push(v); whIn.value=''; LS.set('wheel',items); draw()};
+  document.getElementById('whSpin').onclick=()=>{
+    if(!items.length)return;
+    const spins=5, idx=Math.floor(Math.random()*items.length);
+    const step=360/items.length;
+    angle += spins*360 + (360 - (idx*step + step/2));
+    whSvg.style.transform=`rotate(${angle}deg)`;
+    setTimeout(()=>{whResult.textContent='🎉 '+items[idx]; alert('Decision: '+items[idx])},4100);
+  };
+  draw();
+};
+
+/* BALL */
+const BALL_ANSWERS=['Yes, definitely.','It is decidedly so.','Without a doubt.','Most likely.','Outlook good.','Signs point to yes.','Reply hazy, try again.','Ask again later.','Cannot predict now.','Concentrate and ask again.','Don\'t count on it.','My reply is no.','My sources say no.','Outlook not so good.','Very doubtful.'];
+VIEWS.ball=()=>`
+<div class="card glass max-w-md mx-auto text-center">
+  <h3 class="font-bold">🎱 Magic Decision Ball</h3>
+  <input id="bQ" class="input mt-3" placeholder="Ask a yes/no question..."/>
+  <div class="flex justify-center mt-6"><div id="ballEl" class="ball"><div class="win" id="bA">Tap me</div></div></div>
+</div>`;
+MOUNT.ball=()=>{
+  document.getElementById('ballEl').onclick=()=>{
+    const el=document.getElementById('ballEl');
+    el.style.transform='scale(.94) rotate(-6deg)';
+    setTimeout(()=>el.style.transform='',280);
+    document.getElementById('bA').textContent=BALL_ANSWERS[Math.floor(Math.random()*BALL_ANSWERS.length)];
+  };
+};
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+renderNav();
+route(State.current);
+</script>
+</body>
+</html>
